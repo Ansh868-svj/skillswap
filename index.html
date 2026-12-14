@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Peer Skill Exchange &amp; Time-Credit Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Persistent Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Sticky Top Navigation & Member Switcher -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <a href="#marketplace" class="brand" data-nav-brand>
+          <span class="brand-mark" aria-hidden="true">⇄</span>
+          <span class="brand-text">
+            <strong>SkillSwap</strong>
+            <span class="brand-sub">Time-Credit Exchange</span>
+          </span>
+        </a>
+
+        <!-- Always visible on every screen size -->
+        <span class="roll-badge" aria-label="Student Roll Number">Roll No: 2601070048</span>
+
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="hamburger-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+        <button type="button" class="nav-link is-active" data-view="marketplace">Marketplace</button>
+        <button type="button" class="nav-link" data-view="wallet">Wallet</button>
+        <button type="button" class="nav-link" data-view="sessions">My Sessions</button>
+        <button type="button" class="nav-link" data-view="mentor">Mentor Desk</button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="acting-as-group">
+          <label for="acting-as-select" class="acting-label">Acting as</label>
+          <select id="acting-as-select" class="select-compact" aria-label="Switch active demo member"></select>
+          <span id="header-balance-pill" class="balance-pill" title="Live credit balance">
+            <span class="balance-dot" aria-hidden="true"></span>
+            <span id="header-balance-value">10</span> credits
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="btn btn-ghost btn-sm"
+            aria-pressed="false"
+            aria-label="Toggle dark mode"
+            title="Toggle light/dark theme"
+          >
+            <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-label">Dark</span>
+          </button>
+          <button id="reset-demo-btn" type="button" class="btn btn-outline-danger btn-sm">
+            Reset Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== A. MARKETPLACE VIEW ==================== -->
+    <section id="view-marketplace" class="view-section is-active" aria-labelledby="marketplace-heading">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <div class="hero-kicker">Peer-to-Peer Skill Barter · Roll No: 2601070048</div>
+          <h1 id="marketplace-heading">Learn a skill. Teach what you know.</h1>
+          <p>
+            Every member starts with <strong>10 time credits</strong>. Book 30 or 60-minute
+            peer sessions, earn credits by mentoring, and track every transaction in a transparent ledger.
+          </p>
+        </div>
+        <div class="hero-stats" aria-label="Platform snapshot">
+          <div class="stat-box">
+            <span class="stat-label">Active Offers</span>
+            <strong id="stat-total-offers" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Open Slots</span>
+            <strong id="stat-open-slots" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Your Active Bookings</span>
+            <strong id="stat-my-active" class="stat-value">0 / 3</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional: Personalized Recommendations -->
+      <section id="recommended-section" class="subsection hidden" aria-labelledby="recommended-heading">
+        <div class="section-header-inline">
+          <div>
+            <h2 id="recommended-heading" class="section-title-sm">Recommended for you</h2>
+            <p class="section-subtitle">Based on skill categories you have booked before</p>
+          </div>
+        </div>
+        <div id="recommended-grid" class="offer-grid offer-grid-compact"></div>
+      </section>
+
+      <!-- Search, Filter, and Sort Controls -->
+      <section class="filter-bar card" aria-label="Search and filter skill offers">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="search-input">Search skill or mentor</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="e.g. Python, Guitar, Meera..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-level">Level</label>
+            <select id="filter-level">
+              <option value="all">All Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select">
+              <option value="default">Featured (Soonest)</option>
+              <option value="cost-asc">Cost: Low to High</option>
+              <option value="cost-desc">Cost: High to Low</option>
+              <option value="rating-desc">Rating: High to Low</option>
+              <option value="rating-asc">Rating: Low to High</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-footer">
+          <span id="marketplace-count" class="muted-text">Showing 0 offers</span>
+          <button id="clear-filters-btn" type="button" class="btn btn-ghost btn-sm">Clear filters</button>
+        </div>
+      </section>
+
+      <!-- Marketplace Grid -->
+      <div id="marketplace-grid" class="offer-grid"></div>
+      <div id="marketplace-empty" class="empty-state hidden">
+        <p class="empty-title">No matching skill offers found</p>
+        <p class="empty-desc">Try clearing your search or switching category/level filters.</p>
+      </div>
+
+      <!-- Optional: Top Mentors Leaderboard -->
+      <section class="subsection card leaderboard-card" aria-labelledby="leaderboard-heading">
+        <div class="section-header-inline">
+          <div>
+            <h2 id="leaderboard-heading" class="section-title-sm">Top Mentors Leaderboard</h2>
+            <p class="section-subtitle">Ranked by completed mentoring sessions and learner ratings</p>
+          </div>
+        </div>
+        <div id="leaderboard-list" class="leaderboard-grid"></div>
+      </section>
+    </section>
+
+    <!-- ==================== B. CREDIT WALLET VIEW ==================== -->
+    <section id="view-wallet" class="view-section" aria-labelledby="wallet-heading">
+      <div class="section-header-inline">
+        <div>
+          <h1 id="wallet-heading">Credit Wallet</h1>
+          <p class="section-subtitle">Every credit earned, spent, or refunded is logged transparently.</p>
+        </div>
+        <button id="export-csv-btn" type="button" class="btn btn-secondary btn-sm">
+          Export Ledger CSV
+        </button>
+      </div>
+
+      <div class="wallet-summary card">
+        <div class="wallet-balance-block">
+          <span class="wallet-label">Current Available Balance</span>
+          <strong id="wallet-balance" class="wallet-balance-number">10 credits</strong>
+        </div>
+        <div id="wallet-reconciliation" class="reconciliation-pill">
+          Starting 10 + 0 = 10
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-header-bar">
+          <h2>Transaction Ledger</h2>
+          <span id="ledger-count" class="muted-text">0 entries</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="ledger-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Type</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Skill / Offer</th>
+                <th scope="col">Booking ID</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+        <div id="ledger-empty" class="empty-state hidden">
+          <p class="empty-title">No ledger transactions yet</p>
+          <p class="empty-desc">Book a session or complete a mentoring session to see entries here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== C. MY SESSIONS VIEW ==================== -->
+    <section id="view-sessions" class="view-section" aria-labelledby="sessions-heading">
+      <div class="section-header-inline">
+        <div>
+          <h1 id="sessions-heading">My Sessions</h1>
+          <p class="section-subtitle">
+            Manage your booked sessions, cancel with automatic refund calculation, or rate completed sessions.
+          </p>
+        </div>
+        <div id="sessions-summary-pills" class="summary-pills"></div>
+      </div>
+
+      <div class="policy-banner">
+        <strong>Cancellation Policy:</strong>
+        Cancel <strong>&ge; 2 hours</strong> before start for a <strong>100% refund</strong>;
+        cancel <strong>&lt; 2 hours</strong> before start for a <strong>50% refund</strong> (rounded down).
+        Max <strong>3 active bookings</strong> at once.
+      </div>
+
+      <div id="sessions-list" class="sessions-grid"></div>
+      <div id="sessions-empty" class="empty-state hidden">
+        <p class="empty-title">You have not booked any sessions yet</p>
+        <p class="empty-desc">Head over to the Marketplace to browse skills and book a time slot.</p>
+      </div>
+    </section>
+
+    <!-- ==================== D. MENTOR DESK VIEW ==================== -->
+    <section id="view-mentor" class="view-section" aria-labelledby="mentor-heading">
+      <div class="section-header-inline">
+        <div>
+          <h1 id="mentor-heading">Mentor Desk</h1>
+          <p class="section-subtitle">
+            Publish skill offers and mark started sessions completed to earn credits.
+          </p>
+        </div>
+      </div>
+
+      <div class="mentor-layout">
+        <!-- Create Offer Form -->
+        <section class="card form-card" aria-labelledby="create-offer-heading">
+          <h2 id="create-offer-heading">Create Skill Offer</h2>
+          <form id="create-offer-form" novalidate>
+            <div id="offer-form-error" class="inline-error hidden" role="alert"></div>
+
+            <div class="field">
+              <label for="offer-title">Offer Title</label>
+              <input
+                id="offer-title"
+                name="title"
+                type="text"
+                maxlength="80"
+                placeholder="e.g. CSS Grid & Responsive Layouts"
+                required
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="offer-category">Category</label>
+                <select id="offer-category" name="category" required>
+                  <option value="Programming">Programming</option>
+                  <option value="Design">Design</option>
+                  <option value="Music">Music</option>
+                  <option value="Languages">Languages</option>
+                  <option value="Maths">Maths</option>
+                  <option value="Photography">Photography</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Writing">Writing</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="offer-level">Level</label>
+                <select id="offer-level" name="level" required>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="offer-duration">Duration</label>
+                <select id="offer-duration" name="duration" required>
+                  <option value="30">30 minutes</option>
+                  <option value="60" selected>60 minutes</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="offer-cost">Credit Cost (1–5)</label>
+                <input
+                  id="offer-cost"
+                  name="cost"
+                  type="number"
+                  min="1"
+                  max="5"
+                  step="1"
+                  value="2"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="slots-field-header">
+                <label>Available Time Slots</label>
+                <button id="add-slot-input-btn" type="button" class="btn btn-ghost btn-sm">
+                  + Add slot
+                </button>
+              </div>
+              <div id="slot-inputs-container" class="slot-inputs-list"></div>
+              <p class="field-hint">All slots must be in the future.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Publish Offer</button>
+          </form>
+        </section>
+
+        <!-- My Offers List -->
+        <section class="card" aria-labelledby="my-offers-heading">
+          <div class="card-header-bar">
+            <h2 id="my-offers-heading">My Published Offers</h2>
+            <span id="my-offers-count" class="muted-text">0 offers</span>
+          </div>
+          <div id="my-offers-list" class="my-offers-list"></div>
+          <div id="my-offers-empty" class="empty-state hidden">
+            <p class="empty-title">No offers published yet</p>
+            <p class="empty-desc">Use the form to publish your first mentoring offer.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bookings on My Offers -->
+      <section class="card table-card mentor-bookings-card" aria-labelledby="mentor-bookings-heading">
+        <div class="card-header-bar">
+          <div>
+            <h2 id="mentor-bookings-heading">Bookings on My Offers</h2>
+            <p class="section-subtitle">Sorted by start time ascending. Credits transfer only on completion.</p>
+          </div>
+          <span id="mentor-bookings-count" class="muted-text">0 bookings</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="mentor-bookings-table">
+            <thead>
+              <tr>
+                <th scope="col">Booking ID</th>
+                <th scope="col">Learner</th>
+                <th scope="col">Skill</th>
+                <th scope="col">Time</th>
+                <th scope="col">Credits</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="mentor-bookings-tbody"></tbody>
+          </table>
+        </div>
+        <div id="mentor-bookings-empty" class="empty-state hidden">
+          <p class="empty-title">No learner bookings on your offers yet</p>
+          <p class="empty-desc">Once a peer books one of your slots, it will appear here.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>SkillSwap · Peer Skill Exchange &amp; Time-Credit Platform</span>
+      <span>Roll No: 2601070048 · LocalStorage Persistence</span>
+    </div>
+  </footer>
+
+  <!-- Slot Picker Modal -->
+  <div id="slot-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="slot-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="slot-modal-title">Book a Time Slot</h2>
+          <p id="slot-modal-subtitle" class="muted-text"></p>
+        </div>
+        <button id="slot-modal-close" type="button" class="btn-icon" aria-label="Close booking dialog">✕</button>
+      </div>
+      <div id="slot-modal-meta" class="slot-modal-meta"></div>
+      <div id="slot-modal-error" class="inline-error hidden" role="alert"></div>
+      <div id="slot-modal-list" class="slot-picker-list"></div>
+      <div class="modal-footer">
+        <button id="slot-modal-cancel" type="button" class="btn btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (for Reset Demo & Cancel Booking) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Confirm Action</h2>
+        <button id="confirm-modal-close" type="button" class="btn-icon" aria-label="Close confirmation dialog">✕</button>
+      </div>
+      <p id="confirm-modal-message" class="confirm-message"></p>
+      <div class="modal-footer modal-footer-actions">
+        <button id="confirm-modal-cancel" type="button" class="btn btn-ghost">Keep as is</button>
+        <button id="confirm-modal-ok" type="button" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plain scripts ensure file:// and static hosting work with zero build step -->
+  <script defer src="data.js"></script>
+  <script defer src="store.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
